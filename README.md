@@ -1,6 +1,25 @@
+<div align="center">
+
 # ConnPulse
 
-极简、轻量、零外部依赖的服务器全协议实时连接监控面板（InkPond 纸感水墨配色 + 离线点阵飞线地图）。
+极简、轻量、零外部依赖的服务器全协议实时连接监控面板  
+公开视图自动脱敏 IP · 管理员登录后显示完整 IP · InkPond 纸感水墨配色 · 离线点阵飞线地图
+
+![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat-square&logo=go&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Zero Deps](https://img.shields.io/badge/%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-0-5f8a52?style=flat-square)
+
+<br>
+
+<img src="docs/preview.jpg" alt="ConnPulse 实时连接监控面板预览" width="100%">
+
+<sub>注：上方预览图为浅色宣纸主题效果（支持浅色 / 深色 / 跟随系统切换）</sub>
+
+</div>
+
+---
+
+## 核心特性
 
 - **全协议采集**：Linux 下优先读取 `/proc/net/nf_conntrack`（覆盖 TCP / UDP / ICMP / ICMPv6 / SCTP / GRE / ESP / DCCP 等全部协议），同时合并 `/proc/net/{tcp,tcp6,udp,udp6,raw,raw6,icmp,icmp6}` 兜底去重；非 Linux 平台自动降级使用 `netstat`。
 - **严格后端脱敏**：未登录时，API 与 SSE 实时推送流**绝不下发原始完整 IP、本地 IP、ASN 及网络标记**（公开地图坐标四舍五入至 `0.1°` 仅用于绘制飞线）；管理员登录后无缝切换至完整 IP 与高精度详情视图。
@@ -11,21 +30,11 @@
 - **实时筛选与检索**：支持协议分段胶囊（全部 / TCP / UDP / ICMP / 其他）、来源地区胶囊点击筛选，以及 `Ctrl + K` 实时搜索。
 - **极简浅色 / 深色主题**：参考 InkPond 暖米宣纸色与暖炭墨黑配色，支持浅色 / 深色 / 跟随系统切换。
 
+---
+
 ## 一、Docker 一键部署（推荐）
 
-### 方式 1：本地一键构建并启动
-
-```bash
-cp .env.example .env
-# 按需编辑 .env 设置 CONNPULSE_ADMIN_PASS
-docker compose up -d --build
-```
-
-访问 `http://服务器IP:8080` 即可看到实时连接面板。
-
-### 方式 2：分享给别人一键 `docker run`
-
-将本仓库推送到 GitHub 后，内置的 `.github/workflows/docker-publish.yml` 会自动构建 `linux/amd64` 和 `linux/arm64` 多架构镜像并发布到 `ghcr.io`。别人只需一条命令即可启动：
+### 方式 1：一条命令直接启动
 
 ```bash
 docker run -d --name connpulse \
@@ -38,8 +47,21 @@ docker run -d --name connpulse \
   ghcr.io/fysfqyl/connpulse:latest
 ```
 
-> 仅体验界面和飞线效果时，加上 `-e CONNPULSE_DEMO=true`（无需公网流量）。  
-> 如果在部分 Linux 发行版上容器日志提示无法读取 `/proc/net/nf_conntrack`，请将 `--cap-add NET_ADMIN` 替换为 `--privileged`，并在宿主机执行 `sudo modprobe nf_conntrack`。
+### 方式 2：使用 Docker Compose 部署
+
+```bash
+cp .env.example .env
+# 按需编辑 .env 设置 CONNPULSE_ADMIN_PASS
+docker compose up -d --build
+```
+
+访问 `http://服务器IP:8080` 即可看到实时连接面板。
+
+> **提示**  
+> - 仅体验界面和飞线效果时，加上 `-e CONNPULSE_DEMO=true`（无需公网流量）。  
+> - 如果在部分 Linux 发行版上容器日志提示无法读取 `/proc/net/nf_conntrack`，请将 `--cap-add NET_ADMIN` 替换为 `--privileged`，并在宿主机执行 `sudo modprobe nf_conntrack`。
+
+---
 
 ## 二、常用环境变量
 
@@ -66,8 +88,15 @@ docker run -d --name connpulse \
 | `-trust-proxy` | `CONNPULSE_TRUST_PROXY` | `false` | 反代后开启以正确识别限流 IP |
 | `-demo` | `CONNPULSE_DEMO` | `false` | 演示模式 |
 
+---
+
 ## 三、手动编译（可选）
 
 ```bash
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o connpulse-linux-amd64 .
 ```
+
+## 致谢
+
+- 配色与极简纸感主题灵感来源：[InkPond](https://inkpond.monitor-themes.pages.dev/)
+- 离线 IP 归属地库：[ip2region](https://github.com/lionsoul2014/ip2region)
