@@ -8,7 +8,6 @@
 ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat-square&logo=go&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Zero Deps](https://img.shields.io/badge/%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96-0-5f8a52?style=flat-square)
-![Online Demo](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E5%AE%9E%E4%BE%8B-conn.fysfqyl.win-c8623f?style=flat-square)
 
 <br>
 
