@@ -1,2 +1,73 @@
-# connpulse
-极简、零外部依赖的服务器全协议实时连接监控面板（公开脱敏 IP / 管理员完整 IP / 离线点阵飞线地图 / Docker 一键部署）
+# ConnPulse
+
+极简、轻量、零外部依赖的服务器全协议实时连接监控面板（InkPond 纸感水墨配色 + 离线点阵飞线地图）。
+
+- **全协议采集**：Linux 下优先读取 `/proc/net/nf_conntrack`（覆盖 TCP / UDP / ICMP / ICMPv6 / SCTP / GRE / ESP / DCCP 等全部协议），同时合并 `/proc/net/{tcp,tcp6,udp,udp6,raw,raw6,icmp,icmp6}` 兜底去重；非 Linux 平台自动降级使用 `netstat`。
+- **严格后端脱敏**：未登录时，API 与 SSE 实时推送流**绝不下发原始完整 IP、本地 IP、ASN 及网络标记**（公开地图坐标四舍五入至 `0.1°` 仅用于绘制飞线）；管理员登录后无缝切换至完整 IP 与高精度详情视图。
+- **高精度归属地引擎**：
+  - 内置纯 Go 零依赖 `ip2region v2 (.xdb)` 离线查询器（微秒级，镜像构建时默认自动内置）。
+  - 可选异步在线高精度补全（`ip-api.com` / `ipinfo.io`），自动获取区县、ISP、ASN、经纬度、是否代理/机房/移动网络，并带内存缓存与速率限制。
+- **离线点阵实时飞线地图**：零外部 CDN 依赖，支持「世界 / 中国」双视角切换，实时从用户归属地向服务器所在地绘制弧形飞线与脉冲光点。
+- **实时筛选与检索**：支持协议分段胶囊（全部 / TCP / UDP / ICMP / 其他）、来源地区胶囊点击筛选，以及 `Ctrl + K` 实时搜索。
+- **极简浅色 / 深色主题**：参考 InkPond 暖米宣纸色与暖炭墨黑配色，支持浅色 / 深色 / 跟随系统切换。
+
+## 一、Docker 一键部署（推荐）
+
+### 方式 1：本地一键构建并启动
+
+```bash
+cp .env.example .env
+# 按需编辑 .env 设置 CONNPULSE_ADMIN_PASS
+docker compose up -d --build
+```
+
+访问 `http://服务器IP:8080` 即可看到实时连接面板。
+
+### 方式 2：分享给别人一键 `docker run`
+
+将本仓库推送到 GitHub 后，内置的 `.github/workflows/docker-publish.yml` 会自动构建 `linux/amd64` 和 `linux/arm64` 多架构镜像并发布到 `ghcr.io`。别人只需一条命令即可启动：
+
+```bash
+docker run -d --name connpulse \
+  --restart unless-stopped \
+  --network host \
+  --cap-add NET_ADMIN \
+  -e CONNPULSE_ADMIN_USER=admin \
+  -e CONNPULSE_ADMIN_PASS="你的强密码" \
+  -e CONNPULSE_SERVER_NAME="我的服务器" \
+  ghcr.io/fysfqyl/connpulse:latest
+```
+
+> 仅体验界面和飞线效果时，加上 `-e CONNPULSE_DEMO=true`（无需公网流量）。  
+> 如果在部分 Linux 发行版上容器日志提示无法读取 `/proc/net/nf_conntrack`，请将 `--cap-add NET_ADMIN` 替换为 `--privileged`，并在宿主机执行 `sudo modprobe nf_conntrack`。
+
+## 二、常用环境变量
+
+| 命令行参数 | 环境变量 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `-listen` | `CONNPULSE_LISTEN` | `:8080` | 监听地址 |
+| `-interval` | `CONNPULSE_INTERVAL` | `1s` | 连接采样间隔 |
+| `-admin-user` | `CONNPULSE_ADMIN_USER` | `admin` | 管理员用户名 |
+| `-admin-pass` | `CONNPULSE_ADMIN_PASS` | 随机生成 | 管理员密码 |
+| `-mask-v4` | `CONNPULSE_MASK_V4` | `2` | IPv4 脱敏保留段数（1~3） |
+| `-mask-v6` | `CONNPULSE_MASK_V6` | `2` | IPv6 脱敏保留组数（1~4） |
+| `-include-private` | `CONNPULSE_INCLUDE_PRIVATE` | `true` | 是否显示内网地址 |
+| `-include-loopback` | `CONNPULSE_INCLUDE_LOOPBACK` | `false` | 是否显示回环地址 |
+| `-exclude-ports` | `CONNPULSE_EXCLUDE_PORTS` | 空 | 排除的本地端口（如 `8080,22`） |
+| `-protocols` | `CONNPULSE_PROTOCOLS` | 空 | 协议白名单（如 `TCP,UDP,ICMP`） |
+| `-xdb` | `CONNPULSE_XDB_PATH` | `ip2region.xdb` | 离线库路径 |
+| `-geo-online` | `CONNPULSE_GEO_ONLINE` | `true` | 是否开启异步在线高精度补全 |
+| `-geo-source` | `CONNPULSE_GEO_SOURCE` | `auto` | `auto` / `ip-api` / `ipinfo` |
+| `-ipinfo-token` | `CONNPULSE_IPINFO_TOKEN` | 空 | ipinfo.io Token（可选） |
+| `-server-name` | `CONNPULSE_SERVER_NAME` | `本机服务器` | 地图飞线终点节点名称 |
+| `-server-lat` | `CONNPULSE_SERVER_LAT` | 自动探测 | 服务器纬度（可选手动指定） |
+| `-server-lon` | `CONNPULSE_SERVER_LON` | 自动探测 | 服务器经度（可选手动指定） |
+| `-cookie-secure` | `CONNPULSE_COOKIE_SECURE` | `false` | HTTPS 反代下建议设为 `true` |
+| `-trust-proxy` | `CONNPULSE_TRUST_PROXY` | `false` | 反代后开启以正确识别限流 IP |
+| `-demo` | `CONNPULSE_DEMO` | `false` | 演示模式 |
+
+## 三、手动编译（可选）
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o connpulse-linux-amd64 .
+```

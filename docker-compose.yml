@@ -1,0 +1,39 @@
+services:
+  connpulse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # 若已推送到 GitHub Container Registry，可注释上方 build 并取消下面注释一键拉取：
+    # image: ghcr.io/fysfqyl/connpulse:latest
+    container_name: connpulse
+    restart: unless-stopped
+    # 读取宿主机全部协议连接（TCP/UDP/ICMP/SCTP/GRE 等）需要共享宿主机网络命名空间
+    network_mode: host
+    # 某些内核读取 /proc/net/nf_conntrack 需要 NET_ADMIN 或 privileged
+    cap_add:
+      - NET_ADMIN
+    # 若日志提示无法读取 nf_conntrack，可取消下方注释启用 privileged: true
+    # privileged: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CONNPULSE_LISTEN: "${CONNPULSE_LISTEN:-:8080}"
+      CONNPULSE_ADMIN_USER: "${CONNPULSE_ADMIN_USER:-admin}"
+      CONNPULSE_ADMIN_PASS: "${CONNPULSE_ADMIN_PASS:-}"
+      CONNPULSE_INTERVAL: "${CONNPULSE_INTERVAL:-1s}"
+      CONNPULSE_MASK_V4: "${CONNPULSE_MASK_V4:-2}"
+      CONNPULSE_MASK_V6: "${CONNPULSE_MASK_V6:-2}"
+      CONNPULSE_INCLUDE_PRIVATE: "${CONNPULSE_INCLUDE_PRIVATE:-true}"
+      CONNPULSE_INCLUDE_LOOPBACK: "${CONNPULSE_INCLUDE_LOOPBACK:-false}"
+      CONNPULSE_EXCLUDE_PORTS: "${CONNPULSE_EXCLUDE_PORTS:-}"
+      CONNPULSE_PROTOCOLS: "${CONNPULSE_PROTOCOLS:-}"
+      CONNPULSE_GEO_ONLINE: "${CONNPULSE_GEO_ONLINE:-true}"
+      CONNPULSE_GEO_SOURCE: "${CONNPULSE_GEO_SOURCE:-auto}"
+      CONNPULSE_IPINFO_TOKEN: "${CONNPULSE_IPINFO_TOKEN:-}"
+      CONNPULSE_SERVER_NAME: "${CONNPULSE_SERVER_NAME:-本机服务器}"
+      CONNPULSE_SERVER_LAT: "${CONNPULSE_SERVER_LAT:-}"
+      CONNPULSE_SERVER_LON: "${CONNPULSE_SERVER_LON:-}"
+      CONNPULSE_COOKIE_SECURE: "${CONNPULSE_COOKIE_SECURE:-false}"
+      CONNPULSE_TRUST_PROXY: "${CONNPULSE_TRUST_PROXY:-false}"
+      CONNPULSE_DEMO: "${CONNPULSE_DEMO:-false}"
