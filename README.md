@@ -3,7 +3,7 @@
 # ConnPulse
 
 极简、轻量、零外部依赖的服务器全协议实时连接监控面板  
-公开视图自动脱敏 IP · 管理员登录后显示完整 IP · InkPond 纸感水墨配色 · 离线点阵飞线地图
+公开视图自动脱敏 IP · 管理员登录后显示完整 IP · 3D 点阵地球仪实时飞线 · ASCII 锦鲤池塘背景
 
 ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat-square&logo=go&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?style=flat-square&logo=docker&logoColor=white)
@@ -13,7 +13,7 @@
 
 <img src="docs/preview.jpg" alt="ConnPulse 实时连接监控面板预览" width="100%">
 
-<sub>注：上方预览图为浅色宣纸主题效果（支持浅色 / 深色 / 跟随系统切换）</sub>
+<sub>注：上方为浅色宣纸主题概念预览（支持浅色 / 深色 / 跟随系统切换；最新页面已升级为可拖拽旋转 3D 点阵地球仪 + <code>ascii-pond</code> 动态背景）</sub>
 
 </div>
 
@@ -26,9 +26,9 @@
 - **高精度归属地引擎**：
   - 内置纯 Go 零依赖 `ip2region v2 (.xdb)` 离线查询器（微秒级，镜像构建时默认自动内置）。
   - 可选异步在线高精度补全（`ip-api.com` / `ipinfo.io`），自动获取区县、ISP、ASN、经纬度、是否代理/机房/移动网络，并带内存缓存与速率限制。
-- **离线点阵实时飞线地图**：零外部 CDN 依赖，支持「世界 / 中国」双视角切换，实时从用户归属地向服务器所在地绘制弧形飞线与脉冲光点。
+- **可旋转 3D 点阵地球仪 + 球面大圆弧飞线**：支持鼠标拖拽旋转与惯性、自动慢转、一键「全球旋转 / 聚焦中国 / 定位节点」，实时从用户归属地跨球面飞向服务器所在地。
+- **ASCII 锦鲤池塘动态背景**：直接集成开源项目 [stqfdyr/ascii-pond](https://github.com/stqfdyr/ascii-pond)（MIT），锦鲤会随鼠标互动、点击空白水面撒鱼食、自动避让卡片，并与浅色/深色主题平滑联动。
 - **实时筛选与检索**：支持协议分段胶囊（全部 / TCP / UDP / ICMP / 其他）、来源地区胶囊点击筛选，以及 `Ctrl + K` 实时搜索。
-- **极简浅色 / 深色主题**：参考 InkPond 暖米宣纸色与暖炭墨黑配色，支持浅色 / 深色 / 跟随系统切换。
 
 ---
 
@@ -98,5 +98,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o con
 
 ## 致谢
 
+- 网页动态锦鲤池塘背景：[stqfdyr/ascii-pond](https://github.com/stqfdyr/ascii-pond)（MIT License）
 - 配色与极简纸感主题灵感来源：[InkPond](https://inkpond.monitor-themes.pages.dev/)
 - 离线 IP 归属地库：[ip2region](https://github.com/lionsoul2014/ip2region)
