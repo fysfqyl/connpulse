@@ -14,7 +14,7 @@
 
 <img src="docs/preview.jpg" alt="ConnPulse 实时连接监控面板预览" width="100%">
 
-<sub>注：上方为浅色宣纸主题概念预览；当前版本已升级为 <b>可拖拽旋转 3D 细密点阵地球仪</b>（七大洲 / 南极洲 / 五大洋 + 球面光影）与原版 <code>stqfdyr/ascii-pond</code> 动态锦鲤背景。</sub>
+<sub>注：上方为浅色宣纸主题真实运行截图（已隐去连接 IP、归属地与端口数据），支持浅色 / 深色 / 跟随系统切换。</sub>
 
 </div>
 
