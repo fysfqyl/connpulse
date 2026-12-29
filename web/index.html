@@ -413,7 +413,7 @@
 
     const globeCanvas = document.getElementById('globeCanvas'), gctx = globeCanvas.getContext('2d');
     const globeStage = document.getElementById('globeStage'), globeTooltip = document.getElementById('globeTooltip');
-    let rotLon = -112 * DEG, rotLat = 26 * DEG, velLon = 0, velLat = 0, targetLon = null, targetLat = null;
+    let rotLon = 112 * DEG, rotLat = 28 * DEG, velLon = 0, velLat = 0, targetLon = null, targetLat = null;
     let autoSpin = true, isDragging = false, lastX = 0, lastY = 0, lastHit = [], hoveredKey = null;
 
     function resizeGlobe() {
@@ -439,7 +439,7 @@
       const mx = e.clientX - rect.left, my = e.clientY - rect.top;
       if (isDragging) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
-        velLon = dx * 0.0075; velLat = dy * 0.0075; rotLon += velLon;
+        velLon = -dx * 0.0075; velLat = dy * 0.0075; rotLon += velLon;
         rotLat = Math.max(-1.25, Math.min(1.25, rotLat + velLat)); globeTooltip.style.display = 'none'; return;
       }
       let nearest = null, minD = 14;
@@ -474,12 +474,14 @@
         document.querySelectorAll('[data-focus]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const mode = btn.dataset.focus;
+        velLon = 0; velLat = 0;
         if (mode === 'auto') { autoSpin = true; targetLon = null; targetLat = null; }
-        else if (mode === 'china') { autoSpin = false; targetLon = -108 * DEG; targetLat = 32 * DEG; }
+        else if (mode === 'china') { autoSpin = false; targetLon = 105 * DEG; targetLat = 33 * DEG; }
         else if (mode === 'server') {
           autoSpin = false;
           const srv = latestData && latestData.server;
-          if (srv && srv.ready) { targetLon = -srv.lon * DEG; targetLat = Math.max(-1.1, Math.min(1.1, srv.lat * DEG)); }
+          if (srv && srv.ready) { targetLon = srv.lon * DEG; targetLat = Math.max(-1.1, Math.min(1.1, srv.lat * DEG)); }
+          else { targetLon = 121.5 * DEG; targetLat = 31.2 * DEG; }
         }
       };
     });

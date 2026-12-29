@@ -66,7 +66,7 @@ func Load() (*Config, error) {
 	flag.IntVar(&cfg.MaskIPv4Keep, "mask-v4", getEnvInt("CONNPULSE_MASK_V4", 2), "IPv4 脱敏保留段数 (1~3)")
 	flag.IntVar(&cfg.MaskIPv6Keep, "mask-v6", getEnvInt("CONNPULSE_MASK_V6", 2), "IPv6 脱敏保留组数 (1~4)")
 	flag.BoolVar(&cfg.IncludeLoopback, "include-loopback", getEnvBool("CONNPULSE_INCLUDE_LOOPBACK", false), "是否显示回环地址连接 (127.0.0.1 / ::1)")
-	flag.BoolVar(&cfg.IncludePrivate, "include-private", getEnvBool("CONNPULSE_INCLUDE_PRIVATE", true), "是否显示内网地址连接")
+	flag.BoolVar(&cfg.IncludePrivate, "include-private", getEnvBool("CONNPULSE_INCLUDE_PRIVATE", false), "是否显示内网地址连接（含 RFC1918 与 CGNAT 100.64.0.0/10）")
 	flag.StringVar(&excludePorts, "exclude-ports", getEnv("CONNPULSE_EXCLUDE_PORTS", ""), "排除的本地端口列表（逗号分隔，如 8080,22）")
 	flag.StringVar(&includeProto, "protocols", getEnv("CONNPULSE_PROTOCOLS", ""), "仅显示指定协议（逗号分隔，如 TCP,UDP,ICMP；留空表示全部）")
 	flag.StringVar(&cfg.XDBPath, "xdb", getEnv("CONNPULSE_XDB_PATH", "ip2region.xdb"), "ip2region v2 离线库路径")

@@ -69,8 +69,8 @@ func (c *Collector) filterAndSort(in []Connection) []Connection {
 		if !c.opts.IncludeLoopback && addr.IsLoopback() {
 			continue
 		}
-		// 过滤内网地址（含 RFC1918 / ULA / LinkLocal）
-		if !c.opts.IncludePrivate && (addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast()) {
+		// 过滤内网地址（含 RFC1918 / ULA / LinkLocal / RFC6598 CGNAT 100.64.0.0/10）
+		if !c.opts.IncludePrivate && isInternalAddr(addr) {
 			continue
 		}
 		// 过滤指定本地端口
@@ -118,6 +118,18 @@ func (c *Collector) filterAndSort(in []Connection) []Connection {
 		return out[i].LocalPort < out[j].LocalPort
 	})
 	return out
+}
+
+var cgnatPrefix = netip.MustParsePrefix("100.64.0.0/10")
+
+func isInternalAddr(addr netip.Addr) bool {
+	if addr.IsPrivate() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() {
+		return true
+	}
+	if addr.Is4() && cgnatPrefix.Contains(addr) {
+		return true
+	}
+	return false
 }
 
 func (c *Collector) initDemoPool() {
